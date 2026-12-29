@@ -1,0 +1,191 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vidoo AI - AI Video Generator</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #090d18;
+      color: white;
+    }
+    header {
+      padding: 22px 7%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #20283a;
+    }
+    .logo { font-size: 25px; font-weight: bold; }
+    .logo span { color: #8b7cff; }
+    .hero {
+      text-align: center;
+      padding: 65px 20px 35px;
+    }
+    .hero h1 { font-size: clamp(32px, 7vw, 55px); margin: 0 0 15px; }
+    .hero h1 span { color: #9788ff; }
+    .hero p { color: #aab2c5; line-height: 1.6; }
+    .container {
+      max-width: 760px;
+      margin: 20px auto 70px;
+      padding: 25px;
+      background: #111827;
+      border: 1px solid #273149;
+      border-radius: 18px;
+    }
+    .tabs { display: flex; gap: 10px; margin-bottom: 22px; }
+    button, select, textarea {
+      font: inherit;
+    }
+    .tab {
+      flex: 1;
+      padding: 13px;
+      border: 1px solid #343e58;
+      border-radius: 10px;
+      background: #1b2436;
+      color: white;
+      cursor: pointer;
+    }
+    .tab.active, .generate {
+      background: #7564ed;
+      border-color: #7564ed;
+    }
+    label { display: block; margin: 18px 0 9px; font-weight: bold; }
+    textarea, select, input[type=file] {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #343e58;
+      border-radius: 10px;
+      background: #0b1220;
+      color: white;
+    }
+    textarea { min-height: 125px; resize: vertical; }
+    .generate {
+      width: 100%;
+      padding: 16px;
+      margin-top: 23px;
+      border: 0;
+      border-radius: 10px;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .note { color: #9ca8bd; font-size: 13px; line-height: 1.5; }
+    #imageSection { display: none; }
+    #preview {
+      display: none;
+      width: 100%;
+      max-height: 250px;
+      object-fit: contain;
+      margin-top: 15px;
+      border-radius: 10px;
+    }
+    #message {
+      margin-top: 18px;
+      color: #c2baff;
+      text-align: center;
+      line-height: 1.5;
+    }
+    footer { text-align: center; padding: 25px; color: #8490a6; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">Vidoo <span>AI</span></div>
+    <div>AI Video Studio</div>
+  </header>
+
+  <section class="hero">
+    <h1>Create videos with <span>AI</span></h1>
+    <p>Turn your ideas and images into amazing videos.</p>
+  </section>
+
+  <main class="container">
+    <div class="tabs">
+      <button class="tab active" id="textTab" onclick="showMode('text')">Text to Video</button>
+      <button class="tab" id="imageTab" onclick="showMode('image')">Image to Video</button>
+    </div>
+
+    <section id="textSection">
+      <label for="prompt">Describe your video</label>
+      <textarea id="prompt" placeholder="Describe the video you want to create..."></textarea>
+    </section>
+
+    <section id="imageSection">
+      <label for="imageUpload">Upload an image</label>
+      <input type="file" id="imageUpload" accept="image/*">
+      <img id="preview" alt="Image preview">
+      <label for="imagePrompt">Describe the movement</label>
+      <textarea id="imagePrompt" placeholder="Describe how you want the image to move..."></textarea>
+    </section>
+
+    <label for="style">Video style</label>
+    <select id="style">
+      <option>Cinematic</option>
+      <option>Realistic</option>
+      <option>Anime</option>
+      <option>3D Animation</option>
+      <option>Cartoon</option>
+    </select>
+
+    <label for="duration">Video duration</label>
+    <select id="duration">
+      <option value="5">5 seconds</option>
+      <option value="10">10 seconds</option>
+    </select>
+
+    <button class="generate" onclick="generateVideo()">Generate Video</button>
+    <div id="message"></div>
+    <p class="note">Demo interface: video generation will be activated after connecting an AI video service.</p>
+  </main>
+
+  <footer>© 2026 Vidoo AI. All rights reserved.</footer>
+
+  <script>
+    let mode = "text";
+
+    function showMode(selected) {
+      mode = selected;
+      document.getElementById("textSection").style.display =
+        selected === "text" ? "block" : "none";
+      document.getElementById("imageSection").style.display =
+        selected === "image" ? "block" : "none";
+      document.getElementById("textTab").classList.toggle("active", selected === "text");
+      document.getElementById("imageTab").classList.toggle("active", selected === "image");
+      document.getElementById("message").textContent = "";
+    }
+
+    document.getElementById("imageUpload").addEventListener("change", function(event) {
+      const file = event.target.files[0];
+      if (file) {
+        document.getElementById("preview").src = URL.createObjectURL(file);
+        document.getElementById("preview").style.display = "block";
+      }
+    });
+
+    function generateVideo() {
+      const prompt = mode === "text"
+        ? document.getElementById("prompt").value.trim()
+        : document.getElementById("imagePrompt").value.trim();
+
+      if (mode === "text" && !prompt) {
+        document.getElementById("message").textContent = "Please describe your video first.";
+        return;
+      }
+
+      if (mode === "image" &&
+          !document.getElementById("imageUpload").files.length) {
+        document.getElementById("message").textContent = "Please upload an image first.";
+        return;
+      }
+
+      document.getElementById("message").textContent =
+        "Your design is ready! AI video generation will be connected in the next step.";
+    }
+  </script>
+</body>
+</html>
