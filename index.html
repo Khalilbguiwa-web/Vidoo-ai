@@ -186,6 +186,19 @@
       document.getElementById("message").textContent =
         "Your design is ready! AI video generation will be connected in the next step.";
     }
-  </script>
+  </script>const VidooAI_SERVER =
+  "https://vidoo-ai-backend.khalilbguiwa.workers.dev";
+
+async function checkVidooAIServer() {
+  try {
+    const response = await fetch(VidooAI_SERVER);
+    const data = await response.json();
+
+    console.log("Vidoo AI server:", data);
+    return data;
+  } catch (error) {
+    console.error("Vidoo AI connection failed:", error);
+  }
+}
 </body>
 </html>
